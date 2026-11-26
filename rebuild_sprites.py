@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Mathematical Checkerboard Invariant Extraction for Mizi Desktop Pet.
+Mathematical Checkerboard Invariant Extraction for Mizu Desktop Pet.
 Replaces naive color thresholding with an exact analytical 30x30 checkerboard model.
 Completely eliminates:
   1. Internal holes inside grey fur shadows (neck, chest, belly, paws).

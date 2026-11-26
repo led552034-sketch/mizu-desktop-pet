@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 =============================================================================
-米孜桌寵 (Mizi Desktop Pet) - 鏟屎官的專屬溫柔桌寵
+米孜桌寵 (Mizu Desktop Pet) - 鏟屎官的專屬溫柔桌寵
 =============================================================================
 Designed for Windows (also compatible with macOS and Linux)
 Features:
@@ -11,13 +11,13 @@ Features:
 - Multiple clear ways to exit:
   * Click the red [X] button that appears on hover
   * Press ESC or Ctrl+Q
-  * Right-click menu -> "❌ 完全退出程式 (Exit Mizi)"
+  * Right-click menu -> "❌ 完全退出程式 (Exit Mizu)"
   * Double-click "關閉米孜.bat"
 - Sweet gentle personality: calls user "鏟屎官", purrs, snuggles, never scary
-- Local hearts & Zzz rendered strictly beside Mizi
+- Local hearts & Zzz rendered strictly beside Mizu
 - Dedicated Cozy Cushion (休息坐墊):
   * Draggable, defaults to screen bottom-right
-  * Mizi walks to cushion and sleeps for 5 minutes (300s)
+  * Mizu walks to cushion and sleeps for 5 minutes (300s)
   * Right-click cushion to inspect and configure roaming boundaries (Full / Bottom Half / Near Cushion)
   * Visual semi-transparent boundary indicator
 =============================================================================
@@ -54,7 +54,7 @@ except ImportError:
         from PyQt5.QtMultimedia import QSoundEffect
         PYQT_VERSION = 5
     except ImportError:
-        print("[Error] PyQt6 or PyQt5 is required to run Mizi Desktop Pet.")
+        print("[Error] PyQt6 or PyQt5 is required to run Mizu Desktop Pet.")
         print("Please install via: pip install PyQt6")
         sys.exit(1)
 
@@ -69,7 +69,7 @@ MEMES_DIR = ASSETS_DIR / "memes"
 SOUNDS_DIR = ASSETS_DIR / "sounds"
 CONFIG_FILE = BASE_DIR / "config.json"
 
-# Fixed window dimensions for Mizi & Cushion
+# Fixed window dimensions for Mizu & Cushion
 PET_WIDTH = 220
 PET_HEIGHT = 170
 CUSHION_WIDTH = 240
@@ -301,7 +301,7 @@ class CushionWindow(QWidget):
             g_pos = event.globalPosition().toPoint() if hasattr(event, 'globalPosition') else event.globalPos()
             new_pos = g_pos - self.drag_offset
             self.move(new_pos)
-            # If Mizi is resting or sleeping, move Mizi along on top of cushion!
+            # If Mizu is resting or sleeping, move Mizu along on top of cushion!
             if self.pet.state in ("SLEEP", "IDLE_LOAF") and not self.pet.is_user_dragging:
                 self.pet.pos_x = float(self.x() + (CUSHION_WIDTH - PET_WIDTH) // 2)
                 self.pet.pos_y = float(self.y() - 60)
@@ -549,9 +549,9 @@ class LaserDot(QWidget):
 
 
 # =============================================================================
-# Main Pet Window (Mizi 米孜) - Fixed Size & Local Beside Hearts
+# Main Pet Window (Mizu 米孜) - Fixed Size & Local Beside Hearts
 # =============================================================================
-class MiziPet(QMainWindow):
+class MizuPet(QMainWindow):
     def __init__(self):
         super().__init__()
 
@@ -612,7 +612,7 @@ class MiziPet(QMainWindow):
         self.cushion.show()
         self.cushion.stackUnder(self)
 
-        # Position and physics - Mizi spawns right on top of cushion!
+        # Position and physics - Mizu spawns right on top of cushion!
         self.screen_geo = QApplication.primaryScreen().geometry()
         self.pos_x = float(self.cushion.x() + (CUSHION_WIDTH - PET_WIDTH) // 2)
         self.pos_y = float(self.cushion.y() - 60)
@@ -814,7 +814,7 @@ class MiziPet(QMainWindow):
         self.update()
 
     def call_to_cushion_and_sleep(self):
-        # Mizi walks to cushion and sleeps for 5 minutes!
+        # Mizu walks to cushion and sleeps for 5 minutes!
         self.target_x = self.cushion.x() + (CUSHION_WIDTH - PET_WIDTH) // 2
         self.target_y = self.cushion.y() - 60
         self.state = "WALK_TO_CUSHION"
@@ -1180,7 +1180,7 @@ class MiziPet(QMainWindow):
     # Petting & Affection
     # -------------------------------------------------------------------------
     def pet(self):
-        # If sleeping, petting wakes Mizi up happily!
+        # If sleeping, petting wakes Mizu up happily!
         if self.state == "SLEEP":
             self.state = "STRETCH"
             self.state_time = 0
@@ -1304,7 +1304,7 @@ class MiziPet(QMainWindow):
     def _create_menu(self):
         menu = QMenu(self)
 
-        title_act = QAction("🐾 鏟屎官的專屬米孜 (Mizi Desktop Pet)", self)
+        title_act = QAction("🐾 鏟屎官的專屬米孜 (Mizu Desktop Pet)", self)
         title_act.setEnabled(False)
         menu.addAction(title_act)
         menu.addSeparator()
@@ -1373,7 +1373,7 @@ class MiziPet(QMainWindow):
 
         menu.addSeparator()
 
-        exit_act = menu.addAction("❌ 完全退出程式 (Exit Mizi)")
+        exit_act = menu.addAction("❌ 完全退出程式 (Exit Mizu)")
         exit_act.triggered.connect(self.quit_app)
 
         return menu
@@ -1396,7 +1396,7 @@ class MiziPet(QMainWindow):
         if not icon_path.exists():
             icon_path = UI_DIR / "heart.png"
         self.tray_icon = QSystemTrayIcon(QIcon(str(icon_path)), self)
-        self.tray_icon.setToolTip("米孜桌寵 (Mizi Desktop Pet)")
+        self.tray_icon.setToolTip("米孜桌寵 (Mizu Desktop Pet)")
         self.tray_icon.setContextMenu(self._create_menu())
         self.tray_icon.show()
 
@@ -1425,7 +1425,7 @@ def main():
     if app_icon_path.exists():
         app.setWindowIcon(QIcon(str(app_icon_path)))
 
-    pet = MiziPet()
+    pet = MizuPet()
     sys.exit(app.exec())
 
 if __name__ == "__main__":

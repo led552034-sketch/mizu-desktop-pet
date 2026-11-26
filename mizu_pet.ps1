@@ -1,5 +1,5 @@
-﻿# =============================================================================
-# 米孜桌寵 (Mizi Desktop Pet) - Windows 原生免安裝版 (PowerShell + WPF)
+﻿﻿# =============================================================================
+# 米孜桌寵 (Mizu Desktop Pet) - Windows 原生免安裝版 (PowerShell + WPF)
 # 專為鏟屎官量身打造的溫柔可愛桌寵，無須安裝 Python 即可在 Windows 10/11 直接執行！
 # =============================================================================
 
@@ -168,7 +168,7 @@ function Update-BoundaryDisplay($flash) {
 # 坐墊視窗 (Cushion Window) - 預設螢幕右下角、可拖曳、右鍵設定範圍
 # -----------------------------------------------------------------------------
 $cushionWindow = New-Object System.Windows.Window
-$cushionWindow.Title = "MiziCushion"
+$cushionWindow.Title = "MizuCushion"
 $cushionWindow.WindowStyle = [System.Windows.WindowStyle]::None
 $cushionWindow.AllowsTransparency = $true
 $cushionWindow.Topmost = $true
@@ -196,7 +196,7 @@ $cushionWindow.Content = $cushionImage
 $cushionWindow.Add_MouseLeftButtonDown({
     param($s, $e)
     if ($e.ClickCount -ge 2) {
-        Call-MiziToCushion
+        Call-MizuToCushion
     } else {
         try {
             $cushionWindow.DragMove()
@@ -263,7 +263,7 @@ $cushionMenu.Items.Add((New-Object System.Windows.Controls.Separator)) | Out-Nul
 $cMenuSleep = New-Object System.Windows.Controls.MenuItem
 $cMenuSleep.Header = "😴 叫米孜回坐墊睡覺 (5分鐘暖心安睡)"
 $cMenuSleep.Add_Click({
-    Call-MiziToCushion
+    Call-MizuToCushion
 })
 $cushionMenu.Items.Add($cMenuSleep) | Out-Null
 
@@ -355,10 +355,10 @@ function Show-StickyNote($imgPath, $startX, $startY) {
 }
 
 # -----------------------------------------------------------------------------
-# 主寵物視窗 (Mizi 米孜) - 固定 220x170 畫布
+# 主寵物視窗 (Mizu 米孜) - 固定 220x170 畫布
 # -----------------------------------------------------------------------------
 $window = New-Object System.Windows.Window
-$window.Title = "MiziPet"
+$window.Title = "MizuPet"
 $window.WindowStyle = [System.Windows.WindowStyle]::None
 $window.AllowsTransparency = $true
 $window.Topmost = $true
@@ -411,7 +411,7 @@ $hoverCloseBtn.Cursor = [System.Windows.Input.Cursors]::Hand
 $hoverCloseBtn.ToolTip = "完全退出程式"
 $hoverCloseBtn.Visibility = [System.Windows.Visibility]::Hidden
 $hoverCloseBtn.Add_Click({
-    Quit-MiziPet
+    Quit-MizuPet
 })
 $mainGrid.Children.Add($hoverCloseBtn) | Out-Null
 
@@ -464,7 +464,7 @@ function Get-Sprite($name, $dir) {
 $petImage.Source = Get-Sprite "sit_look" "RIGHT"
 
 # 呼喚米孜走向坐墊並安睡5分鐘
-function Call-MiziToCushion() {
+function Call-MizuToCushion() {
     $script:targetX = [int]($cushionWindow.Left + 10)
     $script:targetY = [int]($cushionWindow.Top - 60)
     $script:state = "WALK_TO_CUSHION"
@@ -517,7 +517,7 @@ function Pick-NextState() {
         $script:state = "GROOM"
         Play-PetSound "purr"
     } elseif ($r -lt 92) {
-        Call-MiziToCushion
+        Call-MizuToCushion
     } else {
         $script:state = "STRETCH"
         Play-PetSound "meow"
@@ -665,7 +665,7 @@ $window.Add_MouseLeftButtonDown({
 $contextMenu = New-Object System.Windows.Controls.ContextMenu
 
 $itemTitle = New-Object System.Windows.Controls.MenuItem
-$itemTitle.Header = "🐾 鏟屎官的專屬米孜 (Mizi Desktop Pet)"
+$itemTitle.Header = "🐾 鏟屎官的專屬米孜 (Mizu Desktop Pet)"
 $itemTitle.IsEnabled = $false
 $contextMenu.Items.Add($itemTitle) | Out-Null
 $contextMenu.Items.Add((New-Object System.Windows.Controls.Separator)) | Out-Null
@@ -696,7 +696,7 @@ $contextMenu.Items.Add($itemNote) | Out-Null
 $itemSleep = New-Object System.Windows.Controls.MenuItem
 $itemSleep.Header = "🛋️ 回坐墊睡覺 (5分鐘暖心安睡)"
 $itemSleep.Add_Click({
-    Call-MiziToCushion
+    Call-MizuToCushion
 })
 $contextMenu.Items.Add($itemSleep) | Out-Null
 
@@ -748,7 +748,7 @@ $contextMenu.Items.Add($itemClear) | Out-Null
 $contextMenu.Items.Add((New-Object System.Windows.Controls.Separator)) | Out-Null
 
 # 完全退出函式
-function Quit-MiziPet() {
+function Quit-MizuPet() {
     try { $gameTimer.Stop() } catch {}
     try { $boundaryHideTimer.Stop() } catch {}
     try { $cushionWindow.Close() } catch {}
@@ -759,10 +759,10 @@ function Quit-MiziPet() {
 }
 
 $itemExit = New-Object System.Windows.Controls.MenuItem
-$itemExit.Header = "❌ 完全退出程式 (Exit Mizi)"
+$itemExit.Header = "❌ 完全退出程式 (Exit Mizu)"
 $itemExit.Foreground = [System.Windows.Media.Brushes]::Crimson
 $itemExit.Add_Click({
-    Quit-MiziPet
+    Quit-MizuPet
 })
 $contextMenu.Items.Add($itemExit) | Out-Null
 
@@ -772,7 +772,7 @@ $window.ContextMenu = $contextMenu
 $window.Add_KeyDown({
     param($s, $e)
     if ($e.Key -eq [System.Windows.Input.Key]::Escape) {
-        Quit-MiziPet
+        Quit-MizuPet
     }
 })
 

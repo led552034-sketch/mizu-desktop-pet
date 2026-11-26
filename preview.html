@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🐾 鏟屎官的專屬米孜桌寵 (Mizi) - 互動預覽版 (附專屬坐墊與範圍設定)</title>
+<title>🐾 鏟屎官的專屬米孜桌寵 (Mizu) - 互動預覽版 (附專屬坐墊與範圍設定)</title>
 <style>
   * {
     box-sizing: border-box;
@@ -178,7 +178,7 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.15);
   }
 
-  /* Sleep countdown badge above Mizi */
+  /* Sleep countdown badge above Mizu */
   #sleep-badge {
     position: absolute;
     top: -20px;
@@ -200,7 +200,7 @@
     background: #ab47bc;
   }
 
-  /* Hearts strictly beside Mizi inside #cat */
+  /* Hearts strictly beside Mizu inside #cat */
   @keyframes heartFloat {
     0% {
       opacity: 1;
@@ -324,7 +324,7 @@
 <body>
 
 <div class="desktop-decor">
-  <h1>🐾 鏟屎官的專屬米孜桌寵 (Mizi)</h1>
+  <h1>🐾 鏟屎官的專屬米孜桌寵 (Mizu)</h1>
   <p>專屬坐墊・5分鐘安穩睡眠・右鍵坐墊自由設定移動範圍・固定大小不切邊！</p>
 </div>
 
@@ -360,8 +360,8 @@
 
 <!-- Cat Element (Fixed 220x170 Size) -->
 <div id="cat">
-  <div id="sleep-badge" onclick="wakeMiziEarly()">😴 5:00 睡覺中 (點我喚醒)</div>
-  <img id="cat-img" class="cat-sprite" src="assets/sprites/sit_look.png" alt="Mizi">
+  <div id="sleep-badge" onclick="wakeMizuEarly()">😴 5:00 睡覺中 (點我喚醒)</div>
+  <img id="cat-img" class="cat-sprite" src="assets/sprites/sit_look.png" alt="Mizu">
 </div>
 
 <!-- Laser Dot -->
@@ -383,7 +383,7 @@
 
 <!-- Cat Context Menu -->
 <div id="cat-menu" class="context-menu">
-  <div class="menu-header">鏟屎官的專屬米孜桌寵 (Mizi)</div>
+  <div class="menu-header">鏟屎官的專屬米孜桌寵 (Mizu)</div>
   <div class="menu-item" onclick="petMizi()">💕 摸摸米孜 (蹭蹭鏟屎官)</div>
   <div class="menu-item" onclick="feedFish()">🐟 餵食小魚乾</div>
   <div class="menu-item" onclick="throwYarn()">🧶 丟毛線球玩具</div>
@@ -391,7 +391,7 @@
   <div class="menu-item" onclick="fetchNote()">💌 送愛心小紙條給鏟屎官</div>
   <div class="menu-sep"></div>
   <div class="menu-item" onclick="goToCushionAndSleep()">🛋️ 回坐墊睡覺 (5分鐘暖心安睡)</div>
-  <div class="menu-item" onclick="wakeMiziEarly()">☀️ 喚醒米孜</div>
+  <div class="menu-item" onclick="wakeMizuEarly()">☀️ 喚醒米孜</div>
   <div class="menu-item" onclick="setCatState('STRETCH', 40)">🙆 伸大懶腰，為鏟屎官打氣！</div>
   <div class="menu-item" onclick="setCatState('BUTT_VIEW', 40)">🍑 秀出可愛屁屁療癒鏟屎官</div>
   <div class="menu-sep"></div>
@@ -667,7 +667,7 @@ function startCushionSleep() {
     updateSleepBadge();
     if (sleepRemainingSeconds <= 0) {
       clearInterval(sleepTimerInterval);
-      wakeMiziEarly();
+      wakeMizuEarly();
     }
   }, 1000);
 }
@@ -679,7 +679,7 @@ function updateSleepBadge() {
   sleepBadge.innerText = '😴 ' + timeStr + ' 睡覺中 (點我喚醒)';
 }
 
-function wakeMiziEarly() {
+function wakeMizuEarly() {
   clearInterval(sleepTimerInterval);
   sleepBadge.style.display = 'none';
   state = 'STRETCH';
@@ -856,7 +856,7 @@ setInterval(() => {
       spawnLocalZzz();
     }
     if (stateTime > maxStateTime) {
-      wakeMiziEarly();
+      wakeMizuEarly();
     }
   } else {
     if (stateTime > maxStateTime) {
@@ -872,7 +872,7 @@ setInterval(() => {
 // Interaction: Petting
 function petMizi() {
   if (state === 'SLEEP') {
-    wakeMiziEarly();
+    wakeMizuEarly();
     return;
   }
   state = 'GROOM';
@@ -924,7 +924,7 @@ window.addEventListener('mouseup', () => {
   }
 });
 
-// Hearts & Zzz strictly beside Mizi
+// Hearts & Zzz strictly beside Mizu
 function spawnLocalHeart() {
   if (cat.querySelectorAll('.local-heart').length >= 2) return;
   const h = document.createElement('img');
@@ -1076,7 +1076,7 @@ window.addEventListener('click', (e) => {
   if (!cushionMenu.contains(e.target)) cushionMenu.style.display = 'none';
 });
 
-// Quit / Close Mizi
+// Quit / Close Mizu
 function quitMizi() {
   cat.style.display = 'none';
   cushion.style.display = 'none';
