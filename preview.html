@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐾 鏟屎官的專屬米孜桌寵 (Mizi) - 互動預覽版 (附專屬坐墊與範圍設定)</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #e8eaf6 100%);
+    position: relative;
+  }
+
+  /* Desktop Wallpaper Decoration */
+  .desktop-decor {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    padding: 14px 22px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    pointer-events: none;
+    z-index: 100;
+  }
+  .desktop-decor h1 {
+    font-size: 1.15rem;
+    color: #4a3b32;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .desktop-decor p {
+    font-size: 0.85rem;
+    color: #8c7b70;
+    margin-top: 4px;
+  }
+
+  /* Virtual Taskbar */
+  #taskbar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(255, 255, 255, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.06);
+    z-index: 1000;
+  }
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .btn {
+    background: white;
+    border: 1px solid #ffd1dc;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    color: #5c443b;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(255, 182, 193, 0.2);
+  }
+  .btn:hover {
+    background: #fff0f5;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 182, 193, 0.4);
+    border-color: #ffb6c1;
+  }
+  .btn:active {
+    transform: translateY(0);
+  }
+  .btn.active {
+    background: #ff8da1;
+    color: white;
+    border-color: #ff758f;
+  }
+
+  /* Cat Element - STRICTLY FIXED SIZE 220x170 */
+  #cat {
+    position: absolute;
+    width: 220px;
+    height: 170px;
+    cursor: grab;
+    z-index: 500;
+    image-rendering: pixelated;
+  }
+  #cat:active {
+    cursor: grabbing;
+  }
+  #cat img.cat-sprite {
+    width: 220px;
+    height: 170px;
+    display: block;
+    pointer-events: none;
+    image-rendering: pixelated;
+  }
+
+  /* Cushion (米孜專屬坐墊) */
+  #cushion {
+    position: absolute;
+    width: 240px;
+    height: 170px;
+    cursor: grab;
+    z-index: 350;
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.12));
+    transition: transform 0.1s ease;
+  }
+  #cushion:active {
+    cursor: grabbing;
+  }
+  #cushion img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    image-rendering: pixelated;
+  }
+  .cushion-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 105, 135, 0.9);
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 10px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Roam Area Boundary Indicator */
+  #boundary-box {
+    position: absolute;
+    border: 2.5px dashed #ff758f;
+    border-radius: 16px;
+    background: rgba(255, 182, 193, 0.08);
+    pointer-events: none;
+    z-index: 200;
+    display: none;
+    transition: all 0.25s ease;
+  }
+  #boundary-box .boundary-label {
+    position: absolute;
+    top: -26px;
+    left: 16px;
+    background: #ff6987;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 12px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  /* Sleep countdown badge above Mizi */
+  #sleep-badge {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #8e24aa;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 12px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    white-space: nowrap;
+    display: none;
+    z-index: 600;
+    cursor: pointer;
+  }
+  #sleep-badge:hover {
+    background: #ab47bc;
+  }
+
+  /* Hearts strictly beside Mizi inside #cat */
+  @keyframes heartFloat {
+    0% {
+      opacity: 1;
+      transform: translateY(0) scale(0.8);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-25px) scale(1.1);
+    }
+  }
+
+  /* Sticky Notes */
+  .sticky-note {
+    position: absolute;
+    z-index: 400;
+    cursor: move;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.15));
+    transition: transform 0.1s ease;
+    width: 290px;
+    height: 225px;
+  }
+  .sticky-note:hover {
+    transform: scale(1.02);
+  }
+  .sticky-note img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  .sticky-note .close-btn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    background: #ff4757;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    border: 2px solid white;
+    z-index: 10;
+  }
+  .sticky-note .close-btn:hover {
+    background: #d63031;
+    transform: scale(1.1);
+  }
+
+  /* Laser Dot */
+  #laser-dot {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    pointer-events: none;
+    z-index: 800;
+    display: none;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Interactive Toys */
+  .toy {
+    position: absolute;
+    cursor: pointer;
+    z-index: 450;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+    animation: bounce 0.6s infinite alternate ease-in-out;
+  }
+  @keyframes bounce {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-8px); }
+  }
+
+  /* Context Menu */
+  .context-menu {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid #ffd1dc;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    padding: 6px 0;
+    display: none;
+    z-index: 2000;
+    min-width: 220px;
+  }
+  .menu-item {
+    padding: 8px 16px;
+    font-size: 0.88rem;
+    color: #4a3b32;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+  }
+  .menu-item:hover {
+    background: #fff0f5;
+    color: #d81b60;
+  }
+  .menu-header {
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #ad7d6f;
+    border-bottom: 1px solid #ffeef2;
+    margin-bottom: 4px;
+  }
+  .menu-sep {
+    height: 1px;
+    background: #ffeef2;
+    margin: 4px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="desktop-decor">
+  <h1>🐾 鏟屎官的專屬米孜桌寵 (Mizi)</h1>
+  <p>專屬坐墊・5分鐘安穩睡眠・右鍵坐墊自由設定移動範圍・固定大小不切邊！</p>
+</div>
+
+<!-- Roam Boundary Box Indicator -->
+<div id="boundary-box">
+  <div class="boundary-label" id="boundary-label">🐾 米孜活動範圍：全螢幕漫遊</div>
+</div>
+
+<!-- Virtual Taskbar -->
+<div id="taskbar">
+  <div class="action-buttons">
+    <button class="btn" onclick="petMizi()">💕 摸摸米孜</button>
+    <button class="btn" onclick="feedFish()">🐟 餵小魚乾</button>
+    <button class="btn" onclick="throwYarn()">🧶 丟毛線球</button>
+    <button class="btn" id="laser-btn" onclick="toggleLaser()">🔴 雷射筆追逐</button>
+    <button class="btn" onclick="fetchNote()">💌 送愛心小紙條給鏟屎官</button>
+    <button class="btn" onclick="goToCushionAndSleep()">🛋️ 回坐墊睡覺 (5分鐘)</button>
+    <button class="btn" onclick="fastForwardSleep()">⏩ 快轉睡眠 (方便測試)</button>
+  </div>
+  <div class="action-buttons">
+    <button class="btn" onclick="toggleBoundaryBox()" id="boundary-btn">👁️ 顯示移動範圍框</button>
+    <button class="btn" onclick="toggleSound()" id="sound-btn">🔇 聲音: 關 (已靜音)</button>
+    <button class="btn" onclick="clearNotes()">🧹 收起所有便條紙</button>
+    <button class="btn" style="background: #ffebee; border-color: #ffcdd2; color: #c62828;" onclick="quitMizi()">❌ 關閉米孜</button>
+  </div>
+</div>
+
+<!-- Cushion (米孜專屬坐墊) - Bottom-Right / Draggable -->
+<div id="cushion" title="米孜專屬休息坐墊&#10;- 左鍵可拖曳調整位置&#10;- 右鍵設定移動範圍&#10;- 雙擊呼喚米孜過來睡覺">
+  <div class="cushion-badge">🛋️ 米孜專屬坐墊 (右鍵設定範圍)</div>
+  <img src="assets/ui/cushion.png" alt="Cushion">
+</div>
+
+<!-- Cat Element (Fixed 220x170 Size) -->
+<div id="cat">
+  <div id="sleep-badge" onclick="wakeMiziEarly()">😴 5:00 睡覺中 (點我喚醒)</div>
+  <img id="cat-img" class="cat-sprite" src="assets/sprites/sit_look.png" alt="Mizi">
+</div>
+
+<!-- Laser Dot -->
+<img id="laser-dot" src="assets/ui/laser_dot.png" alt="Laser">
+
+<!-- Cushion Context Menu -->
+<div id="cushion-menu" class="context-menu">
+  <div class="menu-header">🛋️ 米孜專屬休息坐墊 (Cozy Cushion)</div>
+  <div class="menu-item" id="cushion-mode-status" style="font-weight: bold; color: #d81b60;">📍 目前範圍：全螢幕漫遊</div>
+  <div class="menu-item" onclick="toggleBoundaryBox()">👁️ 顯示 / 隱藏移動範圍指示框</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item" onclick="setRoamMode('FULL')">🌐 設定為：全螢幕漫遊 (預設)</div>
+  <div class="menu-item" onclick="setRoamMode('BOTTOM_HALF')">📌 設定為：僅螢幕下半部活動 (工作不打擾)</div>
+  <div class="menu-item" onclick="setRoamMode('NEAR_CUSHION')">🛋️ 設定為：圍繞坐墊附近活動 (半徑 450px)</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item" onclick="goToCushionAndSleep()">😴 叫米孜回坐墊睡覺 (5分鐘暖心安睡)</div>
+  <div class="menu-item" onclick="resetCushionPos()">🏠 重置坐墊回螢幕右下角</div>
+</div>
+
+<!-- Cat Context Menu -->
+<div id="cat-menu" class="context-menu">
+  <div class="menu-header">鏟屎官的專屬米孜桌寵 (Mizi)</div>
+  <div class="menu-item" onclick="petMizi()">💕 摸摸米孜 (蹭蹭鏟屎官)</div>
+  <div class="menu-item" onclick="feedFish()">🐟 餵食小魚乾</div>
+  <div class="menu-item" onclick="throwYarn()">🧶 丟毛線球玩具</div>
+  <div class="menu-item" onclick="toggleLaser()">🔴 雷射筆追逐</div>
+  <div class="menu-item" onclick="fetchNote()">💌 送愛心小紙條給鏟屎官</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item" onclick="goToCushionAndSleep()">🛋️ 回坐墊睡覺 (5分鐘暖心安睡)</div>
+  <div class="menu-item" onclick="wakeMiziEarly()">☀️ 喚醒米孜</div>
+  <div class="menu-item" onclick="setCatState('STRETCH', 40)">🙆 伸大懶腰，為鏟屎官打氣！</div>
+  <div class="menu-item" onclick="setCatState('BUTT_VIEW', 40)">🍑 秀出可愛屁屁療癒鏟屎官</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item" onclick="clearNotes()">🧹 收起所有便條紙</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item" style="color: #c62828;" onclick="quitMizi()">❌ 完全退出 / 關閉米孜</div>
+</div>
+
+<script>
+let soundEnabled = false;
+
+const soundFiles = {
+  meow: 'assets/sounds/meow.wav',
+  purr: 'assets/sounds/purr.wav',
+  patter: 'assets/sounds/patter.wav',
+  pounce: 'assets/sounds/pounce.wav',
+  paper: 'assets/sounds/paper.wav'
+};
+const audioCache = {};
+for (const [key, src] of Object.entries(soundFiles)) {
+  const a = new Audio(src);
+  audioCache[key] = a;
+}
+
+function playSound(name) {
+  if (!soundEnabled) return;
+  const a = audioCache[name];
+  if (a) {
+    a.currentTime = 0;
+    a.play().catch(() => {});
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('sound-btn').innerText = soundEnabled ? '🔊 聲音: 開' : '🔇 聲音: 關';
+}
+
+// -----------------------------------------------------------------------------
+// Cushion Position & Dragging
+// -----------------------------------------------------------------------------
+const cushion = document.getElementById('cushion');
+let cushionX = window.innerWidth - 280;
+let cushionY = window.innerHeight - 230;
+
+function updateCushionPos(x, y) {
+  cushionX = Math.max(20, Math.min(window.innerWidth - 260, x));
+  cushionY = Math.max(50, Math.min(window.innerHeight - 210, y));
+  cushion.style.left = cushionX + 'px';
+  cushion.style.top = cushionY + 'px';
+  if (typeof state !== 'undefined' && (state === 'SLEEP' || state === 'IDLE_LOAF') && !isUserDragging) {
+    posX = cushionX + 10;
+    posY = cushionY - 60;
+    cat.style.left = posX + 'px';
+    cat.style.top = posY + 'px';
+  }
+  if (roamMode === 'NEAR_CUSHION') {
+    updateBoundaryBox();
+  }
+}
+updateCushionPos(cushionX, cushionY);
+
+let isCushionDrag = false;
+let cushionOffX = 0, cushionOffY = 0;
+
+cushion.addEventListener('mousedown', (e) => {
+  if (e.button === 0) {
+    isCushionDrag = true;
+    cushionOffX = e.clientX - cushionX;
+    cushionOffY = e.clientY - cushionY;
+  }
+});
+
+cushion.addEventListener('dblclick', () => {
+  goToCushionAndSleep();
+});
+
+function resetCushionPos() {
+  updateCushionPos(window.innerWidth - 280, window.innerHeight - 230);
+  flashBoundaryBox();
+}
+
+// -----------------------------------------------------------------------------
+// Roam Range & Boundary Indicator Box
+// -----------------------------------------------------------------------------
+let roamMode = 'FULL'; // 'FULL', 'BOTTOM_HALF', 'NEAR_CUSHION'
+const boundaryBox = document.getElementById('boundary-box');
+const boundaryLabel = document.getElementById('boundary-label');
+let isBoundaryPinned = false;
+let boundaryTimer = null;
+
+function getRoamBounds() {
+  const margin = 60;
+  if (roamMode === 'BOTTOM_HALF') {
+    const top = Math.floor(window.innerHeight * 0.52);
+    const bottom = window.innerHeight - 230;
+    return { left: margin, top: top, width: window.innerWidth - margin * 2, height: bottom - top + 170 };
+  } else if (roamMode === 'NEAR_CUSHION') {
+    const cx = cushionX + 120;
+    const cy = cushionY + 80;
+    const radius = 450;
+    const l = Math.max(margin, cx - radius);
+    const r = Math.min(window.innerWidth - margin - 220, cx + radius - 220);
+    const t = Math.max(margin, cy - radius);
+    const b = Math.min(window.innerHeight - 230, cy + radius - 170);
+    return { left: l, top: t, width: r - l + 220, height: b - t + 170 };
+  } else {
+    return { left: margin, top: margin, width: window.innerWidth - margin * 2, height: window.innerHeight - margin - 170 };
+  }
+}
+
+function updateBoundaryBox() {
+  const b = getRoamBounds();
+  boundaryBox.style.left = b.left + 'px';
+  boundaryBox.style.top = b.top + 'px';
+  boundaryBox.style.width = b.width + 'px';
+  boundaryBox.style.height = b.height + 'px';
+
+  const modeMap = {
+    FULL: '全螢幕漫遊 (可在整個桌面探索)',
+    BOTTOM_HALF: '僅螢幕下半部活動 (工作看文件不遮擋)',
+    NEAR_CUSHION: '圍繞坐墊附近活動 (半徑 450px)'
+  };
+  boundaryLabel.innerText = '🐾 米孜活動範圍：' + modeMap[roamMode];
+  document.getElementById('cushion-mode-status').innerText = '📍 目前範圍：' + modeMap[roamMode];
+}
+
+function flashBoundaryBox() {
+  updateBoundaryBox();
+  boundaryBox.style.display = 'block';
+  clearTimeout(boundaryTimer);
+  if (!isBoundaryPinned) {
+    boundaryTimer = setTimeout(() => {
+      boundaryBox.style.display = 'none';
+    }, 4000);
+  }
+}
+
+function toggleBoundaryBox() {
+  isBoundaryPinned = !isBoundaryPinned;
+  document.getElementById('boundary-btn').innerText = isBoundaryPinned ? '👁️ 移動範圍框: 常駐顯示' : '👁️ 顯示移動範圍框';
+  if (isBoundaryPinned) {
+    clearTimeout(boundaryTimer);
+    updateBoundaryBox();
+    boundaryBox.style.display = 'block';
+  } else {
+    boundaryBox.style.display = 'none';
+  }
+}
+
+function setRoamMode(mode) {
+  roamMode = mode;
+  flashBoundaryBox();
+  // If outside bounds, walk into bounds
+  const b = getRoamBounds();
+  if (posX < b.left || posX > b.left + b.width - 220 || posY < b.top || posY > b.top + b.height - 170) {
+    targetX = Math.max(b.left, Math.min(b.left + b.width - 220, posX));
+    targetY = Math.max(b.top, Math.min(b.top + b.height - 170, posY));
+    state = 'WALK';
+    maxStateTime = 120;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Cat State & Animation
+// -----------------------------------------------------------------------------
+const cat = document.getElementById('cat');
+const catImg = document.getElementById('cat-img');
+const sleepBadge = document.getElementById('sleep-badge');
+
+let posX = cushionX + 10;
+let posY = cushionY - 60;
+let targetX = posX;
+let targetY = posY;
+let facing = 'RIGHT';
+let walkDir = 'SIDE';
+let state = 'IDLE_LOAF';
+let frameIndex = 0;
+let stateTime = 0;
+let maxStateTime = 80;
+let speed = 3.2;
+
+let sleepRemainingSeconds = 300; // 5 minutes sleep!
+let sleepTimerInterval = null;
+
+let isLaserActive = false;
+let mouseX = posX;
+let mouseY = posY;
+let isUserDragging = false;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+
+let lastNoteTime = Date.now();
+const NOTE_COOLDOWN_MS = 600000; // 10 minutes
+
+let activeToys = [];
+
+function getSpriteSrc(name, dir) {
+  const folder = dir === 'RIGHT' ? 'assets/sprites/' : 'assets/sprites_left/';
+  return folder + name + '.png';
+}
+
+function updateSprite() {
+  let sName = 'idle_stand_1';
+  let curFacing = facing;
+  if (state === 'IDLE_STAND' || state === 'DRAG_NOTE') {
+    sName = Math.floor(frameIndex / 5) % 2 === 0 ? 'idle_stand_1' : 'idle_stand_2';
+  } else if (state === 'IDLE_SIT') {
+    sName = Math.floor(frameIndex / 6) % 2 === 0 ? 'sit_look' : 'idle_sit';
+  } else if (state === 'IDLE_LOAF') {
+    sName = 'idle_loaf';
+  } else if (state === 'WALK' || state === 'WALK_TO_CUSHION' || state === 'CHASE_LASER') {
+    if (walkDir === 'UP') {
+      sName = 'butt_view';
+      curFacing = Math.floor(frameIndex / 4) % 2 === 0 ? 'RIGHT' : 'LEFT';
+    } else if (walkDir === 'DOWN') {
+      sName = Math.floor(frameIndex / 4) % 2 === 0 ? 'sit_front' : 'sit_look';
+      curFacing = Math.floor(frameIndex / 4) % 4 < 2 ? 'RIGHT' : 'LEFT';
+    } else {
+      const wf = (frameIndex % 6) + 1;
+      sName = 'walk_' + wf;
+      curFacing = facing;
+    }
+  } else if (state === 'STALK') {
+    sName = 'stalk';
+  } else if (state === 'POUNCE') {
+    sName = 'pounce';
+  } else if (state === 'STRETCH') {
+    sName = 'stretch';
+  } else if (state === 'GROOM') {
+    sName = Math.floor(frameIndex / 4) % 2 === 0 ? 'groom_1' : 'groom_2';
+  } else if (state === 'SLEEP') {
+    sName = 'sleep';
+  } else if (state === 'BUTT_VIEW') {
+    sName = 'butt_view';
+  }
+  catImg.src = getSpriteSrc(sName, curFacing);
+}
+
+// Go to cushion and sleep 5 minutes!
+function goToCushionAndSleep() {
+  targetX = cushionX + 10;
+  targetY = cushionY - 60;
+  state = 'WALK_TO_CUSHION';
+  stateTime = 0;
+  maxStateTime = 300;
+  playSound('meow');
+  spawnLocalHeart();
+}
+
+function startCushionSleep() {
+  posX = cushionX + 10;
+  posY = cushionY - 60;
+  cat.style.left = posX + 'px';
+  cat.style.top = posY + 'px';
+  state = 'SLEEP';
+  stateTime = 0;
+  maxStateTime = 300 * 20; // 5 minutes
+  sleepRemainingSeconds = 300;
+  sleepBadge.style.display = 'block';
+  updateSleepBadge();
+  playSound('purr');
+  spawnLocalHeart();
+
+  clearInterval(sleepTimerInterval);
+  sleepTimerInterval = setInterval(() => {
+    if (state !== 'SLEEP') {
+      clearInterval(sleepTimerInterval);
+      sleepBadge.style.display = 'none';
+      return;
+    }
+    sleepRemainingSeconds--;
+    updateSleepBadge();
+    if (sleepRemainingSeconds <= 0) {
+      clearInterval(sleepTimerInterval);
+      wakeMiziEarly();
+    }
+  }, 1000);
+}
+
+function updateSleepBadge() {
+  const mins = Math.floor(sleepRemainingSeconds / 60);
+  const secs = sleepRemainingSeconds % 60;
+  const timeStr = mins + ':' + (secs < 10 ? '0' : '') + secs;
+  sleepBadge.innerText = '😴 ' + timeStr + ' 睡覺中 (點我喚醒)';
+}
+
+function wakeMiziEarly() {
+  clearInterval(sleepTimerInterval);
+  sleepBadge.style.display = 'none';
+  state = 'STRETCH';
+  stateTime = 0;
+  maxStateTime = 40;
+  playSound('meow');
+  spawnLocalHeart();
+}
+
+function fastForwardSleep() {
+  if (state === 'SLEEP') {
+    sleepRemainingSeconds = 5;
+    updateSleepBadge();
+  } else {
+    goToCushionAndSleep();
+  }
+}
+
+// Next random state
+function pickNextState() {
+  frameIndex = 0;
+  stateTime = 0;
+
+  if (isLaserActive) {
+    state = 'CHASE_LASER';
+    return;
+  }
+
+  if (activeToys.length > 0) {
+    const toy = activeToys[0];
+    targetX = parseInt(toy.style.left) - 90;
+    targetY = parseInt(toy.style.top) - 80;
+    state = 'WALK';
+    maxStateTime = 160;
+    return;
+  }
+
+  const now = Date.now();
+  if (now - lastNoteTime >= NOTE_COOLDOWN_MS && document.querySelectorAll('.sticky-note').length === 0) {
+    lastNoteTime = now;
+    fetchNote();
+    return;
+  }
+
+  const r = Math.random();
+  if (r < 0.52) {
+    state = 'WALK';
+    const b = getRoamBounds();
+    const minX = b.left;
+    const maxX = b.left + b.width - 220;
+    const minY = b.top;
+    const maxY = b.top + b.height - 170;
+
+    const rWalk = Math.random();
+    if (rWalk < 0.30) {
+      targetX = Math.max(minX, Math.min(maxX, posX + (Math.random() * 180 - 90)));
+      targetY = Math.max(minY, posY - (80 + Math.random() * 140));
+    } else if (rWalk < 0.60) {
+      targetX = Math.max(minX, Math.min(maxX, posX + (Math.random() * 180 - 90)));
+      targetY = Math.min(maxY, posY + (80 + Math.random() * 140));
+    } else {
+      targetX = minX + Math.random() * (maxX - minX);
+      targetY = minY + Math.random() * (maxY - minY);
+    }
+    maxStateTime = 80 + Math.random() * 100;
+  } else if (r < 0.70) {
+    state = 'IDLE_STAND';
+    maxStateTime = 40 + Math.random() * 50;
+  } else if (r < 0.82) {
+    state = 'GROOM';
+    maxStateTime = 50 + Math.random() * 40;
+    playSound('purr');
+  } else if (r < 0.92) {
+    // Walk to cushion and sleep 5 minutes!
+    goToCushionAndSleep();
+  } else {
+    state = 'STRETCH';
+    maxStateTime = 40;
+    playSound('meow');
+  }
+}
+
+// Game Loop
+setInterval(() => {
+  if (isUserDragging) return;
+
+  frameIndex++;
+  stateTime++;
+
+  if (state === 'WALK') {
+    const dx = targetX - posX;
+    const dy = targetY - posY;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < 8 || stateTime > maxStateTime) {
+      if (activeToys.length > 0) {
+        const toy = activeToys.shift();
+        toy.remove();
+        playSound('purr');
+        playSound('meow');
+        spawnLocalHeart();
+        state = 'GROOM';
+        stateTime = 0;
+        maxStateTime = 60;
+        return;
+      }
+      pickNextState();
+      return;
+    }
+
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
+    if (absDy > 1.2 * absDx && absDy > 12) {
+      walkDir = dy < 0 ? 'UP' : 'DOWN';
+    } else {
+      walkDir = 'SIDE';
+      facing = dx >= 0 ? 'RIGHT' : 'LEFT';
+    }
+    posX += (dx / dist) * speed;
+    posY += (dy / dist) * speed;
+
+    if (frameIndex % 8 === 0 && Math.random() < 0.35) {
+      playSound('patter');
+    }
+  } else if (state === 'WALK_TO_CUSHION') {
+    const destX = cushionX + 10;
+    const destY = cushionY - 60;
+    const dx = destX - posX;
+    const dy = destY - posY;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < 12 || stateTime > maxStateTime) {
+      startCushionSleep();
+      return;
+    }
+
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
+    if (absDy > 1.2 * absDx && absDy > 12) {
+      walkDir = dy < 0 ? 'UP' : 'DOWN';
+    } else {
+      walkDir = 'SIDE';
+      facing = dx >= 0 ? 'RIGHT' : 'LEFT';
+    }
+    posX += (dx / dist) * (speed * 1.2);
+    posY += (dy / dist) * (speed * 1.2);
+  } else if (state === 'CHASE_LASER') {
+    const dx = mouseX - (posX + 110);
+    const dy = mouseY - (posY + 100);
+    const dist = Math.hypot(dx, dy);
+
+    const absLdx = Math.abs(dx);
+    const absLdy = Math.abs(dy);
+    if (absLdy > 1.2 * absLdx && absLdy > 12) {
+      walkDir = dy < 0 ? 'UP' : 'DOWN';
+    } else {
+      walkDir = 'SIDE';
+      facing = dx >= 0 ? 'RIGHT' : 'LEFT';
+    }
+    if (dist > 40) {
+      posX += (dx / dist) * (speed * 2.2);
+      posY += (dy / dist) * (speed * 2.2);
+    } else {
+      state = 'POUNCE';
+      playSound('pounce');
+      spawnLocalHeart();
+      setTimeout(() => {
+        if (isLaserActive) state = 'CHASE_LASER';
+        else pickNextState();
+      }, 500);
+    }
+  } else if (state === 'SLEEP') {
+    if (frameIndex % 30 === 0) {
+      spawnLocalZzz();
+    }
+    if (stateTime > maxStateTime) {
+      wakeMiziEarly();
+    }
+  } else {
+    if (stateTime > maxStateTime) {
+      pickNextState();
+    }
+  }
+
+  cat.style.left = posX + 'px';
+  cat.style.top = posY + 'px';
+  updateSprite();
+}, 50);
+
+// Interaction: Petting
+function petMizi() {
+  if (state === 'SLEEP') {
+    wakeMiziEarly();
+    return;
+  }
+  state = 'GROOM';
+  stateTime = 0;
+  maxStateTime = 60;
+  playSound('purr');
+  playSound('meow');
+  spawnLocalHeart();
+}
+
+cat.addEventListener('mousedown', (e) => {
+  if (e.button === 0) {
+    isUserDragging = true;
+    dragOffsetX = e.clientX - posX;
+    dragOffsetY = e.clientY - posY;
+    petMizi();
+  }
+});
+
+window.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+
+  if (isLaserActive) {
+    const laser = document.getElementById('laser-dot');
+    laser.style.left = mouseX + 'px';
+    laser.style.top = mouseY + 'px';
+  }
+
+  if (isUserDragging) {
+    posX = mouseX - dragOffsetX;
+    posY = mouseY - dragOffsetY;
+    cat.style.left = posX + 'px';
+    cat.style.top = posY + 'px';
+  }
+
+  if (isCushionDrag) {
+    updateCushionPos(mouseX - cushionOffX, mouseY - cushionOffY);
+  }
+});
+
+window.addEventListener('mouseup', () => {
+  isUserDragging = false;
+  if (isCushionDrag) {
+    isCushionDrag = false;
+    if (roamMode === 'NEAR_CUSHION') {
+      flashBoundaryBox();
+    }
+  }
+});
+
+// Hearts & Zzz strictly beside Mizi
+function spawnLocalHeart() {
+  if (cat.querySelectorAll('.local-heart').length >= 2) return;
+  const h = document.createElement('img');
+  h.src = 'assets/ui/heart.png';
+  h.className = 'local-heart';
+  h.style.cssText = 'position: absolute; top: 18px; left: ' + (95 + Math.random() * 20) + 'px; width: 26px; height: 26px; pointer-events: none; animation: heartFloat 1s forwards ease-out;';
+  cat.appendChild(h);
+  setTimeout(() => h.remove(), 1000);
+}
+
+function spawnLocalZzz() {
+  if (cat.querySelectorAll('.local-zzz').length >= 2) return;
+  const z = document.createElement('img');
+  z.src = 'assets/ui/zzz.png';
+  z.className = 'local-zzz';
+  z.style.cssText = 'position: absolute; top: 16px; left: ' + (110 + Math.random() * 15) + 'px; width: 24px; height: 24px; pointer-events: none; animation: heartFloat 1.2s forwards ease-out;';
+  cat.appendChild(z);
+  setTimeout(() => z.remove(), 1200);
+}
+
+// Sticky Notes
+const noteList = [
+  'assets/notes/note_1.png', 'assets/notes/note_2.png', 'assets/notes/note_3.png',
+  'assets/notes/note_4.png', 'assets/notes/note_5.png', 'assets/notes/note_6.png',
+  'assets/notes/note_7.png', 'assets/notes/note_8.png', 'assets/notes/note_9.png',
+  'assets/notes/note_10.png', 'assets/memes/meme_love.png', 'assets/memes/meme_sleep.png',
+  'assets/memes/meme_stretch.png', 'assets/memes/meme_butt.png'
+];
+
+function fetchNote() {
+  const noteSrc = noteList[Math.floor(Math.random() * noteList.length)];
+  const n = document.createElement('div');
+  n.className = 'sticky-note';
+  n.style.left = Math.max(50, Math.min(window.innerWidth - 350, posX + (facing === 'RIGHT' ? 100 : -220))) + 'px';
+  n.style.top = Math.max(80, posY - 100) + 'px';
+
+  const img = document.createElement('img');
+  img.src = noteSrc;
+  n.appendChild(img);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'close-btn';
+  closeBtn.innerText = 'x';
+  closeBtn.onclick = (e) => {
+    e.stopPropagation();
+    n.remove();
+  };
+  n.appendChild(closeBtn);
+
+  n.addEventListener('dblclick', () => { n.remove(); });
+  n.addEventListener('contextmenu', (e) => { e.preventDefault(); n.remove(); });
+
+  let isNoteDrag = false;
+  let noteOffX = 0, noteOffY = 0;
+  n.addEventListener('mousedown', (e) => {
+    if (e.target === closeBtn) return;
+    isNoteDrag = true;
+    noteOffX = e.clientX - parseInt(n.style.left);
+    noteOffY = e.clientY - parseInt(n.style.top);
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (isNoteDrag) {
+      n.style.left = (e.clientX - noteOffX) + 'px';
+      n.style.top = (e.clientY - noteOffY) + 'px';
+    }
+  });
+  window.addEventListener('mouseup', () => { isNoteDrag = false; });
+
+  document.body.appendChild(n);
+  playSound('paper');
+  spawnLocalHeart();
+}
+
+function clearNotes() {
+  document.querySelectorAll('.sticky-note').forEach(el => el.remove());
+}
+
+// Toys
+function feedFish() {
+  const t = document.createElement('img');
+  t.src = 'assets/ui/fish_treat.png';
+  t.className = 'toy';
+  t.style.left = (posX + (facing === 'RIGHT' ? 140 : -140)) + 'px';
+  t.style.top = (window.innerHeight - 200) + 'px';
+  document.body.appendChild(t);
+  activeToys.push(t);
+  playSound('meow');
+}
+
+function throwYarn() {
+  const t = document.createElement('img');
+  t.src = 'assets/ui/yarn_ball.png';
+  t.className = 'toy';
+  t.style.left = (posX + (facing === 'RIGHT' ? 160 : -160)) + 'px';
+  t.style.top = (window.innerHeight - 200) + 'px';
+  document.body.appendChild(t);
+  activeToys.push(t);
+  playSound('meow');
+}
+
+// Laser Pointer
+function toggleLaser() {
+  isLaserActive = !isLaserActive;
+  const dot = document.getElementById('laser-dot');
+  const btn = document.getElementById('laser-btn');
+  if (isLaserActive) {
+    dot.style.display = 'block';
+    btn.classList.add('active');
+    state = 'CHASE_LASER';
+    playSound('meow');
+  } else {
+    dot.style.display = 'none';
+    btn.classList.remove('active');
+    pickNextState();
+  }
+}
+
+function setCatState(s, dur) {
+  state = s;
+  stateTime = 0;
+  maxStateTime = dur;
+  if (s === 'SLEEP') playSound('purr');
+  else if (s === 'STRETCH') playSound('meow');
+}
+
+// Context Menus
+const catMenu = document.getElementById('cat-menu');
+const cushionMenu = document.getElementById('cushion-menu');
+
+cat.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  cushionMenu.style.display = 'none';
+  catMenu.style.display = 'block';
+  catMenu.style.left = e.clientX + 'px';
+  catMenu.style.top = e.clientY + 'px';
+});
+
+cushion.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  catMenu.style.display = 'none';
+  cushionMenu.style.display = 'block';
+  cushionMenu.style.left = e.clientX + 'px';
+  cushionMenu.style.top = e.clientY + 'px';
+  flashBoundaryBox();
+});
+
+window.addEventListener('click', (e) => {
+  if (!catMenu.contains(e.target)) catMenu.style.display = 'none';
+  if (!cushionMenu.contains(e.target)) cushionMenu.style.display = 'none';
+});
+
+// Quit / Close Mizi
+function quitMizi() {
+  cat.style.display = 'none';
+  cushion.style.display = 'none';
+  clearNotes();
+  alert('米孜已經乖乖回小窩睡覺囉！(=^w^=)\n重新整理網頁即可再次喚醒米孜。');
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' || e.key === 'q' || e.key === 'Q') {
+    quitMizi();
+  }
+});
+
+// Initial flash
+setTimeout(() => {
+  flashBoundaryBox();
+}, 600);
+</script>
+
+</body>
+</html>

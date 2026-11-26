@@ -1,0 +1,10 @@
+{
+    "sound_enabled": false,
+    "sound_volume": 0.0,
+    "stay_on_top": true,
+    "speed": 3.2,
+    "sleep_duration_seconds": 300,
+    "roam_mode": "FULL",
+    "show_boundary": false,
+    "cushion_pos": null
+}
